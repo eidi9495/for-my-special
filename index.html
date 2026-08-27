@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For My Someone Special</title>
+  <!-- Canvas Confetti Library for Fireworks -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', 'Segoe UI', Tahoma, sans-serif;
+      overflow-x: hidden;
+      background: #05020a;
+      color: #fff;
+    }
+
+    /* SCREEN SHAKE ANIMATION */
+    @keyframes screenShake {
+      0% { transform: translate(1px, 1px) rotate(0deg); }
+      10% { transform: translate(-2px, -3px) rotate(-1deg); }
+      20% { transform: translate(-4px, 0px) rotate(1deg); }
+      30% { transform: translate(4px, 3px) rotate(0deg); }
+      40% { transform: translate(2px, -2px) rotate(1deg); }
+      50% { transform: translate(-2px, 3px) rotate(-1deg); }
+      60% { transform: translate(-4px, 1px) rotate(0deg); }
+      70% { transform: translate(4px, 1px) rotate(-1deg); }
+      80% { transform: translate(-2px, -2px) rotate(1deg); }
+      90% { transform: translate(2px, 3px) rotate(0deg); }
+      100% { transform: translate(1px, -2px) rotate(-1deg); }
+    }
+
+    .shake {
+      animation: screenShake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* LAYER 1: MATRIX SCREEN */
+    #layer1 {
+      position: fixed;
+      width: 100vw;
+      height: 100vh;
+      top: 0; left: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+    }
+
+    .matrix-overlay {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      background: rgba(13, 12, 29, 0.88);
+      padding: 45px 35px;
+      border-radius: 28px;
+      border: 1px solid rgba(0, 255, 102, 0.5);
+      box-shadow: 0 0 40px rgba(0, 255, 102, 0.25);
+      backdrop-filter: blur(16px);
+      max-width: 90%;
+      width: 500px;
+    }
+
+    .matrix-title {
+      color: #00ff66;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 25px;
+      text-shadow: 0 0 15px rgba(0, 255, 102, 0.8);
+      line-height: 1.5;
+    }
+
+    .audio-trigger-btn {
+      background: rgba(0, 255, 102, 0.15);
+      border: 1px solid #00ff66;
+      color: #00ff66;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 25px;
+      display: inline-block;
+      transition: all 0.3s;
+    }
+    .audio-trigger-btn:hover {
+      background: #00ff66;
+      color: #000;
+      box-shadow: 0 0 15px rgba(0, 255, 102, 0.8);
+    }
+
+    .cartoon-btn-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      width: 100%;
+      min-height: 100px;
+    }
+
+    .cartoon-btn {
+      width: 95px;
+      height: 95px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      border: 3px solid #fff;
+      user-select: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .yes-cartoon {
+      background: linear-gradient(135deg, #ff0844, #ffb199);
+      color: white;
+      box-shadow: 0 0 25px rgba(255, 8, 68, 0.8);
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .yes-cartoon:hover { transform: scale(1.2); }
+
+    .no-cartoon {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: white;
+      box-shadow: 0 0 25px rgba(0, 114, 255, 0.8);
+      transition: all 0.2s ease-out;
+      z-index: 999;
+    }
+
+    .cartoon-face { font-size: 30px; margin-bottom: 2px; }
+
+    /* LAYER 2: CONFESSION THEME */
+    #layer2 {
+      display: none;
+      position: fixed;
+      width: 100vw;
+      height: 100vh;
+      top: 0; left: 0;
+      z-index: 5;
+      background: radial-gradient(circle at 50% 30%, #2a0845 0%, #0d001a 70%, #05000a 100%);
+      overflow-y: auto;
+      padding: 50px 20px;
+      perspective: 1000px;
+    }
+
+    .bg-heart {
+      position: fixed;
+      color: rgba(255, 71, 87, 0.6);
+      font-size: 24px;
+      animation: floatUp 7s linear infinite;
+      z-index: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(255, 71, 87, 0.8));
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.5) rotate(0deg); opacity: 0; }
+      20% { opacity: 0.9; }
+      100% { transform: translateY(-10vh) scale(1.3) rotate(360deg); opacity: 0; }
+    }
+
+    .love-container {
+      max-width: 950px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 105, 180, 0.3);
+      padding: 45px 35px;
+      border-radius: 35px;
+      backdrop-filter: blur(25px);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 0 40px rgba(255, 71, 87, 0.2);
+      margin-bottom: 50px;
+      opacity: 0;
+      transform: rotateX(-30deg) translateY(50px) scale(0.9);
+      transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .header-box.reveal {
+      opacity: 1;
+      transform: rotateX(0deg) translateY(0) scale(1);
+    }
+
+    .main-title {
+      background: linear-gradient(45deg, #ff4757, #ff9ff3, #feca57, #ff6b81);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 36px;
+      font-weight: 900;
+      margin-bottom: 25px;
+      animation: gradientShift 6s ease infinite, glowPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { filter: drop-shadow(0 0 15px rgba(255, 71, 87, 0.4)); }
+      50% { filter: drop-shadow(0 0 30px rgba(255, 159, 243, 0.8)); }
+    }
+
+    .sub-title {
+      color: #f1f2f6;
+      font-size: 18px;
+      line-height: 1.9;
+      font-weight: 300;
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: justify;
+      text-align-last: center;
+    }
+
+    .typing-text {
+      color: #ff9ff3;
+      font-weight: 600;
+      border-right: 2px solid #ff4757;
+      animation: blink 0.75s step-end infinite;
+    }
+
+    @keyframes blink { 50% { border-color: transparent; } }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 30px;
+      padding-bottom: 60px;
+    }
+
+    .media-card {
+      position: relative;
+      background: rgba(20, 10, 35, 0.6);
+      border-radius: 24px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      height: 340px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      opacity: 0;
+      transform: translateY(60px) scale(0.8);
+      transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .media-card.reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .media-card:hover {
+      transform: translateY(-15px) scale(1.04) rotate(1deg) !important;
+      border-color: rgba(255, 71, 87, 0.8);
+      box-shadow: 0 30px 60px rgba(255, 71, 87, 0.5);
+    }
+
+    .media-card img, .media-card video {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    /* BOTTOM QUOTE CARD - SCROLL ANIMATION STYLES */
+    .love-quote-card {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(255, 71, 87, 0.15), rgba(165, 94, 234, 0.15));
+      border: 1px solid rgba(255, 71, 87, 0.4);
+      border-radius: 25px;
+      padding: 40px 30px;
+      margin-top: 10px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 15px 35px rgba(255, 71, 87, 0.2);
+      
+      /* Scroll ဆွဲမှ ပေါ်လာစေရန် Initial State */
+      opacity: 0;
+      transform: translateY(80px) scale(0.85);
+      transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* Screen ထဲ ရောက်သွားပါက ဖွင့်ပြမည့် State */
+    .love-quote-card.reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .love-quote-card p {
+      font-size: 19px;
+      font-style: italic;
+      color: #ffda79;
+      line-height: 1.8;
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body id="body" onclick="startAudioOnFirstClick()">
+
+  <!-- AUDIO TRACKS -->
+  <audio id="bgMusicLayer1" loop preload="auto">
+    <source src="song1.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="bgMusicLayer2" loop preload="auto">
+    <source src="song2.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- LAYER 1: MATRIX SCREEN -->
+  <div id="layer1">
+    <canvas id="matrixCanvas"></canvas>
+    <div class="matrix-overlay">
+      <div class="matrix-title">I have a secret confession stored only for you... 🤫💖</div>
+      <div class="audio-trigger-btn" id="audioBtn">🎵 Click anywhere to play music</div>
+      <div class="cartoon-btn-container">
+        <div class="cartoon-btn yes-cartoon" onclick="goToLayer2(event)">
+          <span class="cartoon-face">🐻</span>
+          <span>YES!</span>
+        </div>
+        <div class="cartoon-btn no-cartoon" id="noBtn" onmouseover="runAway()" onclick="runAway()">
+          <span class="cartoon-face">🐰</span>
+          <span>NO</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYER 2: CONFESSION PAGE -->
+  <div id="layer2">
+    <div class="love-container">
+      <div class="header-box" id="headerBox">
+        <h1 class="main-title">Will You Be My Someone Special? 🌹✨</h1>
+        <p class="sub-title">
+          "I have been holding these deepest feelings inside my heart for a very long time. Every moment I spend thinking about you makes my world so much brighter. 
+          <span class="typing-text" id="typewriter"></span>"
+        </p>
+      </div>
+
+      <div class="media-grid">
+        <div class="media-card" id="card1"><img src="photo1.jpg" alt="Photo 1"></div>
+        <div class="media-card" id="card2"><img src="photo2.jpg" alt="Photo 2"></div>
+        <div class="media-card" id="card3">
+          <video autoplay loop muted playsinline><source src="video1.mp4" type="video/mp4"></video>
+        </div>
+        <div class="media-card" id="card4">
+          <video autoplay loop muted playsinline><source src="video2.mp4" type="video/mp4"></video>
+        </div>
+
+        <div class="love-quote-card" id="quoteCard">
+          <p>"To be honest, I don't just want to be a friend in your life anymore. I want to be the one who holds your hand when you're down, shares every little smile with you, and protects you every single day. Out of 8 billion people, my heart chose only you. Will you give me a chance to love you, take care of you, and walk beside you forever?" ❤️💍🌸</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* 1. SEPARATE MUSIC CONTROL */
+    const music1 = document.getElementById('bgMusicLayer1');
+    const music2 = document.getElementById('bgMusicLayer2');
+    let isMusic1Playing = false;
+
+    function startAudioOnFirstClick() {
+      if (!isMusic1Playing) {
+        music1.play().then(() => {
+          isMusic1Playing = true;
+          const audioBtn = document.getElementById('audioBtn');
+          if (audioBtn) audioBtn.style.display = 'none';
+        }).catch(e => console.log("Waiting for user interaction"));
+      }
+    }
+
+    /* 2. MATRIX CANVAS EFFECT */
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const words = ["CAN I LOVE YOU?", "BE MINE", "SECRET", "❤️", "MYA HPONE", "PLEASE SAY YES", "FOREVER"];
+    const fontSize = 16;
+    const columns = Math.floor(window.innerWidth / 60);
+    const drops = Array(columns).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#00ff66';
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = words[Math.floor(Math.random() * words.length)];
+        ctx.fillText(text, i * 60, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i] += 1.5;
+      }
+    }
+    setInterval(drawMatrix, 33);
+
+    /* 3. RUNAWAY NO BUTTON */
+    const noBtn = document.getElementById('noBtn');
+
+    function runAway() {
+      noBtn.style.position = 'fixed';
+      const btnWidth = noBtn.offsetWidth || 95;
+      const btnHeight = noBtn.offsetHeight || 95;
+      const margin = 40;
+
+      const minX = margin;
+      const maxX = window.innerWidth - btnWidth - margin;
+      const minY = margin;
+      const maxY = window.innerHeight - btnHeight - margin;
+
+      const randomX = Math.floor(Math.random() * (maxX - minX + 1)) + minX;
+      const randomY = Math.floor(Math.random() * (maxY - minY + 1)) + minY;
+
+      noBtn.style.left = randomX + 'px';
+      noBtn.style.top = randomY + 'px';
+    }
+
+    /* 4. TYPEWRITER EFFECT */
+    const textToType = "Today, I finally gathered all my courage to ask you the most important question of my life. I hope you can feel the sincerity in my heart.";
+    let typeIndex = 0;
+
+    function startTypewriter() {
+      if (typeIndex < textToType.length) {
+        document.getElementById("typewriter").innerHTML += textToType.charAt(typeIndex);
+        typeIndex++;
+        setTimeout(startTypewriter, 40);
+      }
+    }
+
+    /* 5. SCROLL OBSERVER FOR BOTTOM QUOTE CARD */
+    function setupScrollObserver() {
+      const quoteCard = document.getElementById('quoteCard');
+      const layer2Container = document.getElementById('layer2');
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          // စာတန်းက Screen ထဲရောက်လာပါက reveal class ထည့်မည်
+          if (entry.isIntersecting) {
+            quoteCard.classList.add('reveal');
+          }
+        });
+      }, {
+        root: layer2Container, // Layer 2 div ကို root ထားခြင်း
+        threshold: 0.2         // Card ရဲ့ ၂၀% Screen ထဲ ရောက်လာမှ ပေါ်မည်
+      });
+
+      observer.observe(quoteCard);
+    }
+
+    /* 6. SWITCH TO LAYER 2 */
+    function goToLayer2(e) {
+      if(e) e.stopPropagation();
+
+      music1.pause();
+      music1.currentTime = 0;
+      music2.play().catch(err => console.log("Layer 2 audio error:", err));
+
+      document.getElementById('body').classList.add('shake');
+      setTimeout(() => document.getElementById('body').classList.remove('shake'), 500);
+
+      document.getElementById('layer1').style.display = 'none';
+      const layer2 = document.getElementById('layer2');
+      layer2.style.display = 'block';
+
+      confetti({
+        particleCount: 140,
+        spread: 90,
+        origin: { y: 0.6 }
+      });
+
+      setTimeout(() => {
+        document.getElementById('headerBox').classList.add('reveal');
+        startTypewriter();
+      }, 300);
+
+      const cards = ['card1', 'card2', 'card3', 'card4'];
+      cards.forEach((id, index) => {
+        setTimeout(() => {
+          document.getElementById(id).classList.add('reveal');
+        }, 600 + (index * 200));
+      });
+
+      // Scroll အလိုက် စာတန်းထိုးပြမည့် Observer ကို စတင်မောင်းနှင်ခြင်း
+      setupScrollObserver();
+
+      for (let i = 0; i < 35; i++) {
+        let heart = document.createElement('div');
+        heart.className = 'bg-heart';
+        heart.innerHTML = ['❤️', '💖', '✨', '🌸', '🌹'][Math.floor(Math.random() * 5)];
+        heart.style.left = Math.random() * 95 + 'vw';
+        heart.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        heart.style.animationDelay = Math.random() * 5 + 's';
+        layer2.appendChild(heart);
+      }
+    }
+  </script>
+</body>
+</html>
